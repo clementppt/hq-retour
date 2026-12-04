@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Page de retour commune aux connexions de Sharp Vision HQ (TikTok, Meta, et les suivantes).
+  À héberger telle quelle sur GitHub Pages (fichier index.html).
+  La plateforme y revient après « Autoriser » ; la page lit le début du paramètre
+  « state » (ex. « tiktok-… », « meta-… ») et renvoie aussitôt vers le site local
+  (http://localhost:3100/api/connect/<plateforme>/callback) avec le code reçu.
+  Rien n'est envoyé ailleurs.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Sharp Vision HQ · connexion</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; box-sizing: border-box;
+        background: #05060d; color: #e8eaf6; font-family: -apple-system, BlinkMacSystemFont, sans-serif; text-align: center; }
+      a { color: #4fa8f5; }
+      p { max-width: 520px; line-height: 1.5; }
+      .muted { color: #8a8fae; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <p>Retour vers Sharp Vision HQ… <a id="go" href="#">continuer</a></p>
+      <p class="muted">
+        Si rien ne se passe, lance le site (<code>./run.sh dev</code>) puis clique sur « continuer ».
+        Sinon, copie l'adresse de cette page et colle-la dans Réglages → « Terminer la connexion ».
+      </p>
+    </div>
+    <script>
+      var params = new URLSearchParams(window.location.search);
+      var platform = (params.get("state") || "").split("-")[0];
+      if (!/^[a-z]+$/.test(platform)) platform = "tiktok";
+      var target = "http://localhost:3100/api/connect/" + platform + "/callback" + window.location.search;
+      document.getElementById("go").href = target;
+      if (params.has("code") || params.has("error")) {
+        window.location.replace(target);
+      }
+    </script>
+  </body>
